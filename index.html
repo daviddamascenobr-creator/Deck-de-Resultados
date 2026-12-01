@@ -643,7 +643,7 @@ function update(){
   pctRender(c);
   $("para").value=(c.mail?.to||[]).join("; ");
   $("cc").value=(c.mail?.cc||[]).join("; ");
-  $("assunto").value=`[DECK DE RESULTADOS - ${M}] - ${c.nome}`;
+  $("assunto").value=comEV(`[DECK DE RESULTADOS - ${M}] - ${c.nome}`);
   $("secMail").hidden=true;
 }
 
@@ -751,6 +751,9 @@ ${mail?`<p style="margin:0;font:13px Calibri,Arial,sans-serif;color:#555">${esc(
 function b64utf8(s){const b=new TextEncoder().encode(s);let bin="";for(let i=0;i<b.length;i+=0x8000)bin+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(bin);}
 const wrap76=s=>s.replace(/.{1,76}/g,"$&\r\n");
 const hdrEnc=s=>/^[\x20-\x7e]*$/.test(s)?s:`=?UTF-8?B?${b64utf8(s)}?=`;
+// O robô que salva os e-mails do deck identifica pelo assunto: ele sempre começa com "EV - ".
+const PREFIXO_ASSUNTO="EV - ";
+const comEV=s=>{s=String(s??"").trim();return /^EV\s*-\s*/i.test(s)?PREFIXO_ASSUNTO+s.replace(/^EV\s*-\s*/i,""):PREFIXO_ASSUNTO+s;};
 function buildEML(c,o={}){
   const html=emailHTML(c,{fr:"cid:fillrate@deck",it:"cid:itemsfill@deck"},o.comentario);
   const B="----=_Deck_"+Date.now().toString(36);
@@ -758,7 +761,7 @@ function buildEML(c,o={}){
   const png=ch=>ch.toBase64Image("image/png").split(",")[1];
   const part=(cid,name,data)=>`--${B}\r\nContent-Type: image/png; name="${name}"\r\nContent-Transfer-Encoding: base64\r\nContent-ID: <${cid}>\r\nContent-Disposition: inline; filename="${name}"\r\n\r\n${wrap76(data)}`;
   return[
-    `To: ${to}`,cc?`Cc: ${cc}`:null,`Subject: ${hdrEnc(o.assunto??$("assunto").value)}`,"X-Unsent: 1","MIME-Version: 1.0",
+    `To: ${to}`,cc?`Cc: ${cc}`:null,`Subject: ${hdrEnc(comEV(o.assunto??$("assunto").value))}`,"X-Unsent: 1","MIME-Version: 1.0",
     `Content-Type: multipart/related; boundary="${B}"; type="text/html"`,"",
     `--${B}`,"Content-Type: text/html; charset=UTF-8","Content-Transfer-Encoding: base64","",
     wrap76(b64utf8(`<!doctype html><html><head><meta charset="utf-8"></head><body>${html}</body></html>`)),
@@ -824,7 +827,7 @@ async function baixarLote(){
       const c=calc(cods[i]);st.textContent=`Gerando ${i+1} de ${cods.length}: ${c.rede}…`;
       await new Promise(r=>setTimeout(r,0));
       const a=buildChart(cv1,c.fr,c,"FILL RATE",c.rede,"truck"),b=buildChart(cv2,c.it,c,"ITEMS FILL",c.rede,"bottles");
-      const eml=buildEML(c,{to:c.mail?.to||[],cc:c.mail?.cc||[],assunto:`[DECK DE RESULTADOS - ${MESES_F[c.mes-1]}] - ${c.nome}`,comentario:textoLote(c),chFR:a,chIT:b});
+      const eml=buildEML(c,{to:c.mail?.to||[],cc:c.mail?.cc||[],assunto:comEV(`[DECK DE RESULTADOS - ${MESES_F[c.mes-1]}] - ${c.nome}`),comentario:textoLote(c),chFR:a,chIT:b});
       a.destroy();b.destroy();
       let nome=fileBase(c)+".eml";while(usados.has(nome))nome=nome.replace(/\.eml$/," (2).eml");usados.add(nome);
       arqs.push({nome,dados:enc.encode(eml)});
