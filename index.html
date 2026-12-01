@@ -77,6 +77,9 @@ table.pct td:first-child,table.pct th:first-child{text-align:left;font-weight:60
 .pctin.man{border-color:var(--accent)!important;background:var(--chip)!important;font-weight:700!important}
 .pctvar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:6px 0 14px;font-size:.85rem}
 .pctvar label{display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:.85rem;font-weight:500;color:var(--fg)}
+.assuntobox{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.assuntobox label{flex:1 1 320px}
+#assuntoFinal{font-weight:700;color:var(--navy)}
 .paperwrap{overflow-x:auto;border-radius:10px;border:1px solid var(--line)}
 .paper{background:#fff;color:#1b1b1b;padding:16px;min-width:0}
 .paper canvas{display:block;width:100%!important;height:auto!important}
@@ -217,6 +220,10 @@ table.lote th{font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;col
       <span class="status" id="mailStatus"></span>
     </div>
     <p class="hint">O arquivo .eml abre no Outlook como rascunho, já com Para, Cópia, assunto e gráficos. É só revisar e enviar.</p>
+    <div class="assuntobox">
+      <label for="assuntoFinal">Assunto do e-mail · use exatamente este, o robô identifica o e-mail por ele<input type="text" id="assuntoFinal" readonly></label>
+      <button id="copiarAssunto">Copiar assunto</button>
+    </div>
     <div class="paperwrap"><div class="paper" id="mailPreview"></div></div>
   </section>
   <!-- 5. Várias redes -->
@@ -874,11 +881,18 @@ $("regen").onclick=()=>CUR&&($("comentario").value=SUGESTAO=sugerirTexto(CUR));
 $("confirmar").onclick=()=>{
   if(!CUR)return;
   $("mailPreview").innerHTML=emailHTML(CUR,{fr:CH.fr.toBase64Image(),it:CH.it.toBase64Image()});
+  $("assuntoFinal").value=comEV($("assunto").value);
   $("secMail").hidden=false;$("mailStatus").textContent="";
   $("secMail").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 };
 $("baixar").onclick=()=>{download(fileBase(CUR)+".eml",buildEML(CUR),"message/rfc822");$("mailStatus").className="status ok";$("mailStatus").textContent="E-mail baixado. Abra o arquivo para revisar no Outlook.";};
-$("baixarHtml").onclick=()=>download(fileBase(CUR)+".html",`<!doctype html><html><head><meta charset="utf-8"><title>${esc($("assunto").value)}</title></head><body>${$("mailPreview").innerHTML}</body></html>`,"text/html");
+$("baixarHtml").onclick=()=>download(fileBase(CUR)+".html",`<!doctype html><html><head><meta charset="utf-8"><title>${esc(comEV($("assunto").value))}</title></head><body>${$("mailPreview").innerHTML}</body></html>`,"text/html");
+$("assunto").addEventListener("input",()=>{$("assuntoFinal").value=comEV($("assunto").value);});
+$("copiarAssunto").onclick=async()=>{
+  const st=$("mailStatus"),t=$("assuntoFinal").value;
+  try{await navigator.clipboard.writeText(t);st.className="status ok";st.textContent="Assunto copiado. Cole no campo Assunto do e-mail.";}
+  catch(e){$("assuntoFinal").select();st.className="status";st.textContent="Selecionei o assunto. Use Ctrl+C para copiar.";}
+};
 $("copiar").onclick=async()=>{
   const st=$("mailStatus");
   try{
