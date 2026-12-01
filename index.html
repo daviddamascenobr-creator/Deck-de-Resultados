@@ -650,7 +650,7 @@ function update(){
   pctRender(c);
   $("para").value=(c.mail?.to||[]).join("; ");
   $("cc").value=(c.mail?.cc||[]).join("; ");
-  $("assunto").value=comEV(`${c.nome} - [DECK DE RESULTADOS - ${M}]`);
+  $("assunto").value=comEV(`${c.nome} - DECK DE RESULTADOS - ${M}`);
   $("secMail").hidden=true;
 }
 
@@ -834,7 +834,7 @@ async function baixarLote(){
       const c=calc(cods[i]);st.textContent=`Gerando ${i+1} de ${cods.length}: ${c.rede}…`;
       await new Promise(r=>setTimeout(r,0));
       const a=buildChart(cv1,c.fr,c,"FILL RATE",c.rede,"truck"),b=buildChart(cv2,c.it,c,"ITEMS FILL",c.rede,"bottles");
-      const eml=buildEML(c,{to:c.mail?.to||[],cc:c.mail?.cc||[],assunto:comEV(`${c.nome} - [DECK DE RESULTADOS - ${MESES_F[c.mes-1]}]`),comentario:textoLote(c),chFR:a,chIT:b});
+      const eml=buildEML(c,{to:c.mail?.to||[],cc:c.mail?.cc||[],assunto:comEV(`${c.nome} - DECK DE RESULTADOS - ${MESES_F[c.mes-1]}`),comentario:textoLote(c),chFR:a,chIT:b});
       a.destroy();b.destroy();
       let nome=fileBase(c)+".eml";while(usados.has(nome))nome=nome.replace(/\.eml$/," (2).eml");usados.add(nome);
       arqs.push({nome,dados:enc.encode(eml)});
