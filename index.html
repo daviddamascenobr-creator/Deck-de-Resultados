@@ -749,6 +749,11 @@ ${c.band.length>1?`<p style="margin:0 0 4px;font:bold 13px Calibri,Arial,sans-se
 ${tabelaMeses(c.fr,c)}
 <img src="${img.it}" width="1000" alt="Items Fill ${esc(c.rede)}" style="display:block;width:100%;max-width:1000px;height:auto;border:0">
 ${tabelaMeses(c.it,c)}
+<p style="margin:16px 0 4px;font:bold 13px Calibri,Arial,sans-serif;color:#10284f">Legenda:</p>
+<ul style="margin:0 0 4px 0;padding-left:22px;font:13px Calibri,Arial,sans-serif;color:#1b1b1b">
+<li style="margin:0 0 3px"><b>Fill Rate Data Original:</b> Refere-se aos pedidos entregues dentro do prazo de validade original;</li>
+<li style="margin:0"><b>Items Fill:</b> Mede a entrega do sortimento do pedido, considerando as chaves loja + SKU + pedido;</li>
+</ul>
 <p style="margin:14px 0 0;font:14px Calibri,Arial,sans-serif">Att,</p>
 ${nome?`<p style="margin:6px 0 0;font:bold 14px Calibri,Arial,sans-serif">${esc(nome)}</p>`:""}
 ${cargo?`<p style="margin:0;font:13px Calibri,Arial,sans-serif;color:#555">${esc(cargo)}</p>`:""}
